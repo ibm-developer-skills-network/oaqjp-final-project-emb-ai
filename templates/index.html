@@ -1,32 +1,161 @@
-<html>
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <script src="./static/mywebscript.js"></script>
-    <style>
-        .center-heading {
-            text-align: center;
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Pulse | Emotion Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='mywebscript.js') }}" defer></script>
 </head>
 <body>
-    <div class="card">
-        <div class="card-body">
-            <h1 class="center-heading">NLP - Emotion Detection</h1> 
-            <div style="padding: 25px 25px 25px 25px;">
-            <h2 class="mb-3">
-                <label class="form-label">Please enter the text to be analyzed</label>
-                <input type="textarea" class="form-control" id="textToAnalyze">
-            </h2>
-
-            <div style="padding: 25px 25px 25px 25px;">
-                <button onclick="RunSentimentAnalysis()" class="btn btn-secondary">Run Sentiment Analysis</button>
+    <main class="page-shell">
+        <header class="topbar">
+            <a id="brand-link" class="brand" href="/" aria-label="نبض، الصفحة الرئيسية">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M4 17h6l3-9 6 17 3-8h6" stroke="currentColor"
+                              stroke-width="2.5" stroke-linecap="round"
+                              stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span>Pulse<span class="brand-dot">.</span></span>
+            </a>
+            <div class="topbar-actions">
+                <span class="topbar-note"><span class="status-dot"></span>
+                    <span data-i18n="topbarNote">مساحة آمنة للتعبير</span>
+                </span>
+                <button id="language-toggle" class="language-toggle" type="button"
+                        aria-label="Switch language to English">EN</button>
             </div>
-            <div style="padding: 25px 25px 25px 25px;"></div>
-            <h2 class="mb-3">
-                <label class="form-label">Result of Emotion Detection</label>
-            </h2>
+        </header>
 
-            <div id="system_response" style="padding: 25px 25px 25px 25px;"></div>
-        </div>
-    </div>
+        <section class="hero" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <span class="eyebrow"><span class="eyebrow-line"></span>
+                    <span data-i18n="eyebrow">الذكاء العاطفي، ببساطة</span>
+                </span>
+                <h1 id="page-title">
+                    <span data-i18n="heroTitleFirst">ما الشعور الذي</span><br>
+                    <span data-i18n="heroTitleSecond">تحمله كلماتك؟</span>
+                </h1>
+                <p class="hero-description" data-i18n="heroDescription">
+                    اكتب ما يدور في بالك، ودع الذكاء الاصطناعي يساعدك على فهم المشاعر التي يعكسها النص.
+                </p>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-core">
+                    <svg viewBox="0 0 96 96" fill="none">
+                        <path d="M16 50h14l7-21 14 42 8-25 5 10h16" stroke="currentColor"
+                              stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="art-spark spark-one"></span>
+                <span class="art-spark spark-two"></span>
+            </div>
+        </section>
+
+        <section class="workspace" aria-label="أداة تحليل المشاعر">
+            <form id="analysis-form" class="input-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="step-label" data-i18n="stepOne">الخطوة ١</span>
+                        <h2 data-i18n="inputTitle">اكتب أو الصق نصك</h2>
+                    </div>
+                    <span class="language-tag" data-i18n="languageSupport">يدعم العربية والإنجليزية</span>
+                </div>
+
+                <label class="sr-only" for="textToAnalyze" data-i18n="inputLabel">
+                    النص المراد تحليل مشاعره
+                </label>
+                <textarea id="textToAnalyze" name="text" maxlength="2000"
+                          placeholder="مثال: أشعر بالامتنان لكل الأشياء الجميلة في حياتي..."
+                          required></textarea>
+                <div class="input-footer">
+                    <span id="char-count">٠ / ٢٠٠٠ حرف</span>
+                    <span data-i18n="onDemand">نصك يُحلّل عند الطلب فقط</span>
+                </div>
+
+                <div class="examples" aria-label="أمثلة سريعة" data-i18n-aria="examplesLabel">
+                    <span class="examples-label" data-i18n="tryExample">جرّب مثالًا:</span>
+                    <button class="example-chip" type="button" data-example-key="joy">
+                        <span data-i18n="exampleJoy">سعادة</span>
+                    </button>
+                    <button class="example-chip" type="button" data-example-key="fear">
+                        <span data-i18n="exampleFear">قلق</span>
+                    </button>
+                    <button class="example-chip" type="button" data-example-key="gratitude">
+                        <span data-i18n="exampleGratitude">امتنان</span>
+                    </button>
+                </div>
+
+                <button id="analyze-button" class="analyze-button" type="submit">
+                    <span class="button-label" data-i18n="analyze">حلّل مشاعري</span>
+                    <svg class="button-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor"
+                              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <p class="privacy-note">
+                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M9 2.5 3.5 4.7v3.8c0 3.4 2.3 5.8 5.5 7 3.2-1.2 5.5-3.6 5.5-7V4.7L9 2.5Z"
+                              stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="m6.8 8.8 1.5 1.5 3-3.2" stroke="currentColor"
+                              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span data-i18n="privacy">
+                        يُرسل النص إلى OpenAI لإجراء التحليل، ولا يظهر مفتاح API في المتصفح.
+                    </span>
+                </p>
+            </form>
+
+            <section id="result-panel" class="result-panel" aria-live="polite" aria-busy="false">
+                <div class="result-heading">
+                    <div>
+                        <span class="step-label" data-i18n="stepTwo">الخطوة ٢</span>
+                        <h2 data-i18n="resultTitle">خريطة مشاعرك</h2>
+                    </div>
+                    <span class="result-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 17.5 9 12l3.5 3.5L20 7" stroke="currentColor"
+                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M15.5 7H20v4.5" stroke="currentColor"
+                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <div id="result-content" class="result-content">
+                    <div class="empty-state">
+                        <div class="empty-illustration" aria-hidden="true">
+                            <span class="empty-face">
+                                <span class="face-eyes"></span>
+                                <span class="face-smile"></span>
+                            </span>
+                            <span class="empty-star star-a">✦</span>
+                            <span class="empty-star star-b">✧</span>
+                        </div>
+                        <h3 data-i18n="emptyTitle">مشاعرك تستحق أن تُفهم</h3>
+                        <p>
+                            <span data-i18n="emptyLineOne">اكتب نصًا واضغط «حلّل مشاعري»</span><br>
+                            <span data-i18n="emptyLineTwo">لتظهر لك قراءة لمشاعره.</span>
+                        </p>
+                    </div>
+                </div>
+                <p class="result-footnote" data-i18n="disclaimer">
+                    النتائج تقديرية، وقد لا تعبّر عن كامل سياق النص.
+                </p>
+            </section>
+        </section>
+
+        <footer class="page-footer">
+            <span><span data-i18n="footerBrand">نبض</span>
+                <span class="footer-separator">•</span>
+                <span data-i18n="footerTagline">مساحة صغيرة لفهم أكبر</span>
+            </span>
+            <span data-i18n="footerCredit">تحليل المشاعر بواسطة الذكاء الاصطناعي</span>
+        </footer>
+    </main>
 </body>
+</html>

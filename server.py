@@ -5,39 +5,89 @@ This module defines the web interface for analyzing text
 and returning detected emotions using the emotion_detector function.
 """
 
-from flask import Flask, render_template, request
-from EmotionDetection.emotion_detection import emotion_detector
+from flask import Flask, jsonify, render_template, request
+
+from EmotionDetection.emotion_detection import (
+    EmotionConfigurationError,
+    EmotionResponseError,
+    EmotionServiceError,
+    MAX_TEXT_LENGTH,
+    emotion_detector,
+)
 
 app = Flask(__name__)
 
+ERROR_MESSAGES = {
+    "invalid_json": {
+        "ar": "أرسل الطلب بصيغة JSON صحيحة.",
+        "en": "Send the request as valid JSON.",
+    },
+    "empty_text": {
+        "ar": "أدخل نصًا لتحليله.",
+        "en": "Enter some text to analyze.",
+    },
+    "text_too_long": {
+        "ar": f"يجب ألا يتجاوز النص {MAX_TEXT_LENGTH} حرف.",
+        "en": f"Text must be {MAX_TEXT_LENGTH} characters or fewer.",
+    },
+    "missing_key": {
+        "ar": "مفتاح OpenAI غير مضبوط. أضف OPENAI_API_KEY إلى ملف .env ثم أعد تشغيل التطبيق.",
+        "en": "OpenAI is not configured. Add OPENAI_API_KEY to .env and restart the app.",
+    },
+    "openai_error": {
+        "ar": "تعذّر الاتصال بخدمة OpenAI. تحقق من مفتاح API والاتصال ورصيد الحساب.",
+        "en": "Could not reach OpenAI. Check your API key, connection, and account billing.",
+    },
+    "invalid_response": {
+        "ar": "أعاد نموذج OpenAI استجابة غير صالحة. حاول مرة أخرى.",
+        "en": "OpenAI returned an invalid response. Please try again.",
+    },
+    "invalid_text": {
+        "ar": "أدخل نصًا صالحًا لتحليله.",
+        "en": "Enter valid text to analyze.",
+    },
+}
 
-@app.route("/emotionDetector")
-def detect_emotion() -> str:
-    """
-    Analyze user-provided text and return emotion analysis results.
 
-    Returns:
-        str: A formatted string containing emotion scores and
-        the dominant emotion, or an error message if input is invalid.
-    """
-    text_to_analyse: str | None = request.args.get("textToAnalyze")
+def api_error(code: str, status: int):
+    language = request.headers.get("X-UI-Language", "ar")
+    if language not in {"ar", "en"}:
+        language = "ar"
+    return jsonify(
+        error=ERROR_MESSAGES[code][language],
+        code=code,
+    ), status
 
-    response: dict = emotion_detector(text_to_analyse)
-    dominant_emotion: str | None = response.get("dominant_emotion")
 
-    if dominant_emotion is None:
-        return "Invalid text! Please try again!"
+@app.route("/emotionDetector", methods=["GET", "POST"])
+def detect_emotion():
+    if request.method == "GET":
+        text_to_analyse = request.args.get("textToAnalyze", "")
+    else:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return api_error("invalid_json", 400)
+        text_to_analyse = data.get("text")
 
-    return (
-        "For the given statement, the system response is "
-        f"'anger': {response.get('anger')}, "
-        f"'disgust': {response.get('disgust')}, "
-        f"'fear': {response.get('fear')}, "
-        f"'joy': {response.get('joy')}, "
-        f"'sadness': {response.get('sadness')}. "
-        f"The dominant emotion is "
-        f"{dominant_emotion}."
-    )
+    if not isinstance(text_to_analyse, str) or not text_to_analyse.strip():
+        return api_error("empty_text", 400)
+    if len(text_to_analyse) > MAX_TEXT_LENGTH:
+        return api_error("text_too_long", 400)
+
+    try:
+        result = emotion_detector(text_to_analyse)
+    except ValueError:
+        return api_error("invalid_text", 400)
+    except EmotionConfigurationError:
+        return api_error("missing_key", 503)
+    except EmotionResponseError as exc:
+        app.logger.warning("Emotion analysis returned an invalid response: %s", exc)
+        return api_error("invalid_response", 502)
+    except EmotionServiceError as exc:
+        app.logger.warning("Emotion analysis failed: %s", exc)
+        return api_error("openai_error", 502)
+
+    return jsonify(result)
 
 
 @app.route("/")
