@@ -1,0 +1,137 @@
+:root {
+    color-scheme: light dark;
+    --accent: light-dark(#1740ff, #5488ff);
+    --button: light-dark(#1740ff, #1f4dff);
+    --paper: light-dark(#f7f8fb, #060810);
+    --surface: light-dark(#ffffff, #0f1422);
+    --strong: light-dark(#0a0f1f, #f3f6ff);
+    --text: light-dark(#465064, #a7b0c5);
+    --line: light-dark(#8a93a8, #56617c);
+    --track: light-dark(#e1e5ef, #222a3d);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--text);
+    font: 18px/1.5 system-ui, 'Segoe UI', Arial, sans-serif;
+}
+
+main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: clamp(32px, 8vw, 88px) 20px;
+}
+
+h1,
+h2 {
+    margin: 0;
+    color: var(--strong);
+    line-height: 1.15;
+}
+
+h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    letter-spacing: -0.02em;
+}
+
+.lead {
+    margin: 14px 0 32px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--strong);
+    font-weight: 600;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--strong);
+    font: inherit;
+    resize: vertical;
+}
+
+button {
+    margin-top: 14px;
+    padding: 13px 22px;
+    background-color: var(--button);
+    border: 0;
+    border-radius: 8px;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+:is(textarea, button):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#message {
+    min-height: 1.5em;
+    margin: 18px 0;
+    color: var(--strong);
+}
+
+#scores {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#scores li {
+    display: grid;
+    grid-template-columns: 5em 1fr 3em;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0;
+}
+
+#scores .value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.track {
+    height: 12px;
+    background-color: var(--track);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bar {
+    display: block;
+    height: 100%;
+    background-color: var(--line);
+    border-radius: 6px;
+}
+
+#scores .top {
+    color: var(--strong);
+    font-weight: 600;
+}
+
+.top .bar {
+    background-color: var(--accent);
+}
